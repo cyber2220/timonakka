@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tiomn Akka — Birthday Countdown</title>
+  <style>
+    :root{
+      --bg1:#0f2027;
+      --bg2:#203a43;
+      --accent:#ff6b6b;
+      --accent2:#ffd166;
+      --text:#f7f7fb;
+      --muted:#cbd5e1;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .stage{
+      width:100%;
+      max-width:700px;
+      background: rgba(255,255,255,0.05);
+      border-radius:20px;
+      padding:24px;
+      text-align:center;
+      box-shadow:0 0 20px rgba(0,0,0,0.4);
+      position:relative;
+      overflow:hidden;
+    }
+    h1{
+      font-size:26px;
+      margin:0;
+      background: linear-gradient(90deg,var(--accent),var(--accent2));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+    p.lead{color:var(--muted);margin:8px 0 18px}
+    .countdown{
+      display:flex;
+      justify-content:center;
+      gap:16px;
+      flex-wrap:wrap;
+      margin-bottom:20px;
+    }
+    .time-box{
+      background:rgba(255,255,255,0.08);
+      border-radius:12px;
+      padding:16px 20px;
+      min-width:80px;
+    }
+    .num{font-size:32px;font-weight:700}
+    .label{font-size:13px;color:var(--muted)}
+    #message{
+      font-size:18px;
+      line-height:1.5;
+      margin-top:10px;
+    }
+    #message span{color:var(--accent2);font-weight:700}
+    canvas{
+      position:absolute;
+      inset:0;
+      width:100%;height:100%;
+      pointer-events:none;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <canvas id="confetti"></canvas>
+    <h1>🎂 Tiomn Akka Birthday Countdown 🎂</h1>
+    <p class="lead">Counting down to November 21 🎉</p>
+    <div class="countdown">
+      <div class="time-box"><div class="num" id="days">00</div><div class="label">Days</div></div>
+      <div class="time-box"><div class="num" id="hours">00</div><div class="label">Hours</div></div>
+      <div class="time-box"><div class="num" id="minutes">00</div><div class="label">Minutes</div></div>
+      <div class="time-box"><div class="num" id="seconds">00</div><div class="label">Seconds</div></div>
+    </div>
+    <div id="message">Loading message...</div>
+  </div>
+
+  <script>
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const minsEl = document.getElementById('minutes');
+    const secsEl = document.getElementById('seconds');
+    const msgEl = document.getElementById('message');
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+
+    function getNextNov21() {
+      const now = new Date();
+      let year = now.getFullYear();
+      let target = new Date(year, 10, 21, 0, 0, 0);
+      if (now >= target) target = new Date(year + 1, 10, 21, 0, 0, 0);
+      return target;
+    }
+    let targetDate = getNextNov21();
+
+    function updateCountdown() {
+      const now = new Date();
+      const diff = targetDate - now;
+      if (diff <= 0) {
+        daysEl.textContent = "00";
+        hoursEl.textContent = "00";
+        minsEl.textContent = "00";
+        secsEl.textContent = "00";
+        msgEl.innerHTML = "🎉 இனிய பிறந்தநாள் வாழ்த்துகள் Tiomn Akka! 🎉<br>எப்போமே ஹாப்பியா சிரிச்சிட்டே இருங்க அக்கா ❤️";
+        startConfetti();
+        return;
+      }
+      const totalSec = Math.floor(diff / 1000);
+      const days = Math.floor(totalSec / (3600*24));
+      const hours = Math.floor((totalSec % (3600*24)) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      daysEl.textContent = String(days).padStart(2,'0');
+      hoursEl.textContent = String(hours).padStart(2,'0');
+      minsEl.textContent = String(mins).padStart(2,'0');
+      secsEl.textContent = String(secs).padStart(2,'0');
+
+      msgEl.innerHTML = `🎉 <span>${days}</span> days to go!<br>Advance Happy Birthday Tiomn Akka 😍<br>எப்போமே ஹாப்பியா சிரிச்சிட்டே இருங்க அக்கா ❤️`;
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // 🎊 Confetti Animation
+    const confetti = [];
+    function resizeCanvas(){
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function createConfetti(){
+      for(let i=0;i<200;i++){
+        confetti.push({
+          x:Math.random()*canvas.width,
+          y:Math.random()*canvas.height - canvas.height,
+          r:Math.random()*6+3,
+          c:`hsl(${Math.random()*360},100%,60%)`,
+          s:Math.random()*3+2
+        });
+      }
+    }
+    function drawConfetti(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      for(let i=0;i<confetti.length;i++){
+        const p=confetti[i];
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle=p.c;
+        ctx.fill();
+      }
+      moveConfetti();
+      requestAnimationFrame(drawConfetti);
+    }
+    function moveConfetti(){
+      for(let i=0;i<confetti.length;i++){
+        const p=confetti[i];
+        p.y += p.s;
+        if(p.y>canvas.height){p.y=-10;p.x=Math.random()*canvas.width;}
+      }
+    }
+    function startConfetti(){
+      if(confetti.length===0){createConfetti();}
+      drawConfetti();
+    }
+  </script>
+</body>
+</html>
